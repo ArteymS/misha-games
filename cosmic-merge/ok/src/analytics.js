@@ -5,7 +5,7 @@
 
   // Set your Yandex Metrica counter ID from https://metrika.yandex.ru (e.g. 98765432).
   // When 0, zero external network scripts are loaded (100% safe for moderation & offline).
-  var METRICA_ID = Number(global.SPACE_MERGE_METRICA_ID || 0);
+  var METRICA_ID = Number(global.SPACE_MERGE_METRICA_ID || 115198996);
   var TELEMETRY_KEY = 'space_merge_telemetry_v1';
 
   var initialized = false;
@@ -87,7 +87,7 @@
 
     var s = document.createElement('script');
     s.async = true;
-    s.src = 'https://mc.yandex.ru/metrika/tag.js';
+    s.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + id;
     s.onerror = function () {};
     var first = document.getElementsByTagName('script')[0];
     if (first && first.parentNode) {
@@ -98,9 +98,10 @@
 
     try {
       global.ym(id, 'init', {
-        clickmap: true,
-        trackLinks: true,
-        accurateTrackBounce: true
+        clickmap: false,
+        trackLinks: false,
+        accurateTrackBounce: true,
+        webvisor: false
       });
     } catch (e) {}
   }
@@ -151,6 +152,11 @@
 
     trackSessionStart: function (lang, platform) {
       var plat = platform || (SM.PlatformSDK && SM.PlatformSDK.getPlatformId ? SM.PlatformSDK.getPlatformId() : 'web');
+      if (METRICA_ID > 0 && typeof global.ym === 'function') {
+        try {
+          global.ym(METRICA_ID, 'params', { platform: plat, lang: lang || 'ru' });
+        } catch (e) {}
+      }
       pushGoal('session_start', { lang: lang || 'ru', platform: plat }, function (t) {
         t.sessions = (t.sessions || 0) + 1;
         t.lastPlatform = plat;
