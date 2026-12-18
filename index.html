@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Misha Games — Семейные HTML5 игры</title>
+  <meta name="description" content="Семейная инди-студия Misha Games: играйте в «Космическое слияние» прямо в браузере без установки.">
+  <link rel="icon" href="./cosmic-merge/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg-cosmos: #07101F;
+      --bg-cosmos-radial: #0D192E;
+      --surface-panel: #11203B;
+      --surface-elevated: #182C4E;
+      --border-subtle: rgba(148, 197, 255, 0.18);
+      --border-jar: rgba(125, 196, 255, 0.34);
+      --primary: #F6B93B;
+      --primary-hover: #FFD166;
+      --on-primary: #0A1324;
+      --secondary: #38BDF8;
+      --tertiary: #2DD4BF;
+      --text-primary: #F1F5F9;
+      --text-secondary: #A7BCD6;
+      --font-display: 'Rubik', ui-rounded, 'SF Pro Rounded', 'Trebuchet MS', system-ui, sans-serif;
+      --font-body: 'Nunito Sans', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+      --radius-badge: 8px;
+      --radius-card: 14px;
+      --radius-panel: 20px;
+      --radius-pill: 999px;
+      --shadow-panel: 0 16px 40px rgba(3, 8, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 6px 16px rgba(3, 8, 18, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --shadow-cta: 0 6px 0 #C48914, 0 12px 24px rgba(246, 185, 59, 0.28);
+      --ease-enter: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-exit: 150ms cubic-bezier(0.7, 0, 0.84, 0);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-cosmos);
+      background-image:
+        radial-gradient(ellipse 90% 65% at 50% 0%, var(--bg-cosmos-radial) 0%, var(--bg-cosmos) 70%),
+        radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 84% 76%, rgba(45, 212, 191, 0.09) 0%, transparent 38%);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.55;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, #F1F5F9, transparent),
+        radial-gradient(1px 1px at 26% 64%, #38BDF8, transparent),
+        radial-gradient(1.5px 1.5px at 44% 12%, #FFD166, transparent),
+        radial-gradient(1px 1px at 63% 38%, #F1F5F9, transparent),
+        radial-gradient(1.5px 1.5px at 78% 16%, #2DD4BF, transparent),
+        radial-gradient(1px 1px at 89% 54%, #F1F5F9, transparent),
+        radial-gradient(1.5px 1.5px at 19% 84%, #FFD166, transparent),
+        radial-gradient(1px 1px at 56% 86%, #38BDF8, transparent),
+        radial-gradient(1.5px 1.5px at 72% 72%, #F1F5F9, transparent),
+        radial-gradient(1px 1px at 34% 46%, #F1F5F9, transparent);
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: clamp(20px, 4vw, 48px) clamp(16px, 4vw, 32px) clamp(32px, 5vw, 56px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(24px, 4vw, 40px);
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-card);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-jar);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-card);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--secondary);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--tertiary);
+      box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.16);
+      flex-shrink: 0;
+    }
+
+    .hero {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-panel);
+      box-shadow: var(--shadow-panel);
+      padding: clamp(20px, 4vw, 36px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: clamp(20px, 4vw, 36px);
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-badge);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--secondary);
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-copy {
+      margin: 0 0 20px;
+      font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+      font-weight: 600;
+      color: var(--text-secondary);
+      max-width: 54ch;
+    }
+
+    .feature-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .feature-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-badge);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+
+    .feature-chip svg {
+      color: var(--tertiary);
+      flex-shrink: 0;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 28px;
+      min-height: 52px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: var(--shadow-cta);
+      transition: transform var(--ease-enter), background-color var(--ease-enter);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+    }
+
+    .btn-primary:focus-visible,
+    .brand:focus-visible,
+    .platform-link:focus-visible {
+      outline: 3px solid var(--secondary);
+      outline-offset: 3px;
+    }
+
+    .meta-note {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .game-visual {
+      width: clamp(190px, 24vw, 256px);
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      padding: 10px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-jar);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      place-items: center;
+    }
+
+    .game-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 16px;
+      display: block;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .info-card {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 18px 20px;
+    }
+
+    .info-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-badge);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .info-card h2 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .info-card p {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .platform-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .platform-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: var(--radius-badge);
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      transition: color var(--ease-enter), border-color var(--ease-enter);
+    }
+
+    .platform-link:hover {
+      color: var(--text-primary);
+      border-color: var(--border-jar);
+    }
+
+    @media (max-width: 780px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+
+      .game-visual {
+        order: -1;
+        width: 148px;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .btn-primary {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="starfield" aria-hidden="true"></div>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="7" fill="#F6B93B"/>
+            <ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-22 12 12)" stroke="#38BDF8" stroke-width="2"/>
+            <circle cx="18.5" cy="6" r="1.8" fill="#2DD4BF"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">Misha Games</span>
+          <span class="brand-sub">Семейная HTML5 студия</span>
+        </span>
+      </a>
+      <div class="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Релиз v1.1 · 10 языков</span>
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="game-title">
+      <div>
+        <div class="eyebrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          Флагманский проект
+        </div>
+        <h1 id="game-title">Космическое слияние</h1>
+        <p class="hero-copy">
+          Добрая физическая головоломка для детей и взрослых: опускайте планеты в стеклянную обсерваторию, соединяйте пары и доберитесь до сияющей Сверхновой.
+        </p>
+        <div class="feature-row" aria-label="Особенности игры">
+          <span class="feature-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+            11 уровней планет
+          </span>
+          <span class="feature-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+            3 темы обсерватории
+          </span>
+          <span class="feature-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+            Подарки 7 дней и 3 квеста
+          </span>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="./cosmic-merge/">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7 4.75a1 1 0 0 1 1.52-.85l11 6.75a1 1 0 0 1 0 1.7l-11 6.75A1 1 0 0 1 7 18.25V4.75Z"/>
+            </svg>
+            Играть сейчас
+          </a>
+          <span class="meta-note">Запуск без установки · ПК и смартфон</span>
+        </div>
+      </div>
+
+      <div class="game-visual">
+        <img src="./cosmic-merge/icon.png" alt="Иконка игры Космическое слияние — улыбающиеся планеты в космосе" width="256" height="256">
+      </div>
+    </section>
+
+    <section class="info-grid" aria-label="Принципы игры">
+      <article class="info-card">
+        <div class="info-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <h2>Мгновенный старт</h2>
+        <p>Вес сборки около 56 КБ — открывается почти моментально даже на мобильном интернете.</p>
+      </article>
+
+      <article class="info-card">
+        <div class="info-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <h2>Уважение к игроку</h2>
+        <p>Без агрессивной рекламы в первые минуты: игра создана вместе с 6-летним Мишей для всей семьи.</p>
+      </article>
+
+      <article class="info-card">
+        <div class="info-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+        </div>
+        <h2>10 языков сразу</h2>
+        <p>Русский, английский, турецкий, испанский, немецкий, французский, португальский, итальянский, казахский и узбекский.</p>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <span>Misha Games · Сделано с душой для детей и родителей</span>
+      <nav class="platform-links" aria-label="Сборки для платформ">
+        <a class="platform-link" href="./cosmic-merge/">Web</a>
+        <a class="platform-link" href="./cosmic-merge/vk/">VK</a>
+        <a class="platform-link" href="./cosmic-merge/tg/">Telegram</a>
+        <a class="platform-link" href="./cosmic-merge/ok/">OK</a>
+      </nav>
+    </footer>
+  </main>
+</body>
+</html>
